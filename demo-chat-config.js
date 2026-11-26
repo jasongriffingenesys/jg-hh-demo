@@ -39,12 +39,12 @@ window.DEMO_CHAT_CONFIG = {
   // The AVA's wording varies between conversations, so each rule matches a key phrase only. First match wins.
   suggestions: [
     { when: "what can i help(?: you)? with|how can i help", chips: ["Book a GP appointment", "Collect a prescription", "I'd like to talk to someone"] },
-    { when: "safe right now|are you safe", chips: ["Yes, I'm safe for now", "No, I'm not safe"] },
+    { when: "safe right now\\s*\\?|are you safe", chips: ["Yes, I'm safe for now", "No, I'm not safe"] },
     { when: "common green pharmacy[\\s\\S]*kirk street|which (?:one|pharmacy)[^?]*\\?[\\s\\S]*(?:pharmac|text)", chips: ["Common Green Pharmacy please", "Kirk Street Pharmacy", "Waterside Pharmacy"] },
     { when: "pharmacies near|find (?:a |some )?pharmac|home postcode or", chips: ["Yes, use my home postcode", "Use a different postcode"] },
     { when: "video or (?:a )?phone|phone or (?:a )?video", chips: ["Video please", "Phone please"] },
     { when: "(?:tomorrow|today|next hour)[\\s\\S]*(?:which|prefer|suit)", chips: ["The first one", "The second one", "The third one"] },
-    { when: "in the chat or|chat here or|or (?:by )?(?:arranging|have) a (?:phone )?call|or a phone call", chips: ["Here in the chat please", "A phone call please"] },
+    { when: "in the chat or|chat (?:with (?:them|someone) )?here,? or|(?:arrang(?:e|ing)|have) a (?:phone )?call|or a phone call", chips: ["Here in the chat please", "A phone call please"] },
     { when: "morning, afternoon|as soon as possible suits|what time suits", chips: ["As soon as possible", "Morning", "Afternoon"] },
     { when: "what(?:'s| is)? ?(?:the best |your )?(?:mobile|phone) ?number|which (?:mobile )?number|number (?:would you like|to (?:send|reach|call))", chips: [] },
     { when: "ending in \\d{4}", chips: ["Yes please, go ahead", "Use a different number", "No thanks"] },
