@@ -6,7 +6,7 @@ window.DEMO_CHAT_CONFIG = {
 
   brand: {
     name: "HealthHero",
-    assistantName: "HH Assistant",
+    assistantName: "Assistant",
     initials: "HH",
     teamName: "HealthHero Wellbeing Team",
     logoUrl: "",
