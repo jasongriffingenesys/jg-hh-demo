@@ -142,5 +142,11 @@ window.DEMO_CHAT_CONFIG = {
     }
   ],
 
-  customAttributes: null
+  // Barry Allen is treated as signed in to the site. Genesys stores these as participant data, which the agent script reads.
+  customAttributes: {
+    AVA_Patient_Name: "Barry Allen",
+    AVA_Patient_DOB: "08/11/1986",
+    AVA_Patient_Postcode: "ML10 6GE",
+    AVA_Signed_In: "Yes"
+  }
 };
