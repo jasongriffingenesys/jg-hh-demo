@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat preview (offline)</title>
+<link rel="stylesheet" href="demo-chat.css">
+<style>
+  body { margin: 0; min-height: 100vh; font-family: Arial, sans-serif; background: #E9EDF4; }
+  .note { padding: 32px; max-width: 520px; font-size: 15px; line-height: 1.5; color: #1B1F27; }
+  #dwc-panel { transition: none !important; }
+</style>
+</head>
+<body>
+<div class="note">
+  <h1>Chat preview</h1>
+  Offline preview of the custom web chat. It uses canned replies from <code>preview-replies.js</code> and doesn't connect to Genesys Cloud.
+  Add <code>#help</code> to the address to open on Help topics.
+</div>
+<script src="demo-chat-config.js"></script>
+<script src="preview-replies.js"></script>
+<script>
+  // Stand-in for Genesys Messenger so the UI can be previewed without a deployment.
+  (function () {
+    var cfg = window.DEMO_CHAT_CONFIG;
+    cfg.text = cfg.text || {};
+    cfg.brand = cfg.brand || {};
+    var preview = window.DEMO_CHAT_PREVIEW || { greeting: cfg.text.fallbackGreeting, replies: [], script: [] };
+    var subs = {};
+    var t = Date.now();
+    function bot(text, human, name) {
+      t += 4000;
+      return { id: "m" + t, direction: "Outbound", type: "Text", text: text, originatingEntity: human ? "Human" : "Bot",
+               channel: { time: new Date(t).toISOString(), from: { nickname: name || cfg.brand.name } } };
+    }
+    window.Genesys = function (kind, name, payload, ok) {
+      if (kind === "subscribe") {
+        (subs[name] = subs[name] || []).push(payload);
+        if (name === "MessagingService.ready") setTimeout(payload, 50);
+        return;
+      }
+      if (name === "MessagingService.startConversation") {
+        setTimeout(function () { emit([bot(preview.greeting)]); }, 700);
+      }
+      if (name === "MessagingService.sendMessage") {
+        var text = payload.message;
+        emit([{ id: "u" + Date.now(), direction: "Inbound", type: "Text", text: text, channel: { time: new Date().toISOString() } }]);
+        var match = preview.replies.find(function (r) { return new RegExp(r.when, "i").test(text); });
+        if (match) setTimeout(function () { emit([bot(match.reply)]); }, 900);
+        if (match && match.agent) {
+          setTimeout(function () { emit([bot(match.agent.text, true, match.agent.name)]); }, 3500);
+        }
+      }
+      if (typeof ok === "function") ok();
+    };
+    function emit(messages) {
+      (subs["MessagingService.messagesReceived"] || []).forEach(function (cb) { cb({ data: { messages: messages } }); });
+    }
+    cfg.transport = "messenger";
+    cfg.deploymentId = "offline-preview";
+    cfg.text.teaser = "";
+    window.__previewScript = preview.script || [];
+  })();
+</script>
+<script src="demo-chat-faqs.js"></script>
+<script src="demo-chat.js"></script>
+<script>
+  setTimeout(function () {
+    if (location.hash === "#help") {
+      window.DemoChat.help();
+      var first = document.querySelector(".dwc-faq-q");
+      if (first) first.click();
+      return;
+    }
+    window.DemoChat.open();
+    var steps = window.__previewScript;
+    var stop = parseInt((location.hash.match(/#steps=(\d+)/) || [])[1] || steps.length, 10);
+    steps.slice(0, stop).forEach(function (s, i) {
+      setTimeout(function () { window.DemoChat.send(s); }, 1500 + i * 2200);
+    });
+  }, 300);
+</script>
+</body>
+</html>
