@@ -881,10 +881,11 @@
   // transport above; page views are recorded automatically once the deployment has website tracking turned on.
   // The Messenger configuration's UI must be off so Genesys doesn't add its own launcher.
   function setupJourney(journey) {
+    // Read before the Messenger SDK loads, so the first tracked page view never includes the #mobile= link.
+    var who = journeyIdentity(journey.identity);
     if (!window.Genesys) loadMessenger();
     var G = window.Genesys;
     G("subscribe", "Journey.ready", function () {
-      var who = journeyIdentity(journey.identity);
       if (who) {
         G("command", "Journey.identify", {
           externalId: who.externalId,
