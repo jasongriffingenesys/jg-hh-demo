@@ -28,8 +28,8 @@
 #dwc-teaser.dwc-hidden { display: none; }
 
 #dwc-panel {
-  position: fixed; right: 24px; bottom: 24px; z-index: 2147483647;
-  width: 400px; height: min(680px, calc(100vh - 48px));
+  position: fixed; right: 24px; bottom: 16px; z-index: 2147483647;
+  width: 420px; height: min(860px, calc(100vh - 32px));
   display: flex; flex-direction: column; overflow: hidden;
   background: var(--dwc-bg); border-radius: 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3);
   transform-origin: bottom right; transition: transform .2s ease, opacity .2s ease;
