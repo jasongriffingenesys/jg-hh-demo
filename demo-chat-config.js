@@ -151,5 +151,26 @@ window.DEMO_CHAT_CONFIG = {
     AVA_Patient_DOB: "08/11/1986",
     AVA_Patient_Postcode: "ML10 6GE",
     AVA_Signed_In: "Yes"
+  },
+
+  // Predictive Engagement website tracking (Live Now). Page views are automatic; these add custom events.
+  // Barry is identified only in a browser opened once with #mobile=+44..., so the number is never in this file.
+  journey: {
+    identity: { givenName: "Barry", familyName: "Allen" },
+    scrollDepth: [50, 90],
+    clickEvents: [
+      { selector: "a[href*='/services/consult']", eventName: "clicked_gp_consultation" },
+      { selector: "a[href*='/services/form-filled-prescription']", eventName: "clicked_prescriptions" },
+      { selector: "a[href*='/services/mental-health']", eventName: "clicked_mental_health" },
+      { selector: "a[href*='/services/eap']", eventName: "clicked_eap" }
+    ],
+    // Matched against the assistant's replies; texts confirming an SMS are skipped so events aren't recorded twice.
+    chatEvents: [
+      { when: "^(?![\\s\\S]*(?:on its way|i've (?:sent|texted)))[\\s\\S]*\\bHH-GP-\\d+", eventName: "chat_gp_appointment_booked" },
+      { when: "^(?![\\s\\S]*(?:on its way|i've (?:sent|texted)))[\\s\\S]*\\bSRX-[A-Z0-9]{4}-[A-Z0-9]{4}\\b", eventName: "chat_prescription_found" },
+      { when: "^(?![\\s\\S]*(?:on its way|i've (?:sent|texted)))[\\s\\S]*\\bEAP-\\d+", eventName: "chat_counselling_referral" },
+      { when: "^(?![\\s\\S]*(?:on its way|i've (?:sent|texted)))[\\s\\S]*\\bCB-\\d+", eventName: "chat_callback_arranged" },
+      { when: "samaritans|116 123", eventName: "chat_crisis_support_shown" }
+    ]
   }
 };

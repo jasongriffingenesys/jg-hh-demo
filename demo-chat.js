@@ -48,6 +48,7 @@
   var GREETING_CHIPS = config.greetingChips || [];
 
   var LOCATIONS = config.locations || null;
+  var track = function () {};
 
   var state = {
     ready: false,
@@ -246,6 +247,7 @@
       var chip = el("button", "dwc-chip", label);
       chip.type = "button";
       chip.addEventListener("click", function () {
+        track("chat_button_clicked", { label: label });
         if (typeof item === "string") sendText(item);
         else if (item.action) item.action();
         else sendText(item.send || label);
@@ -263,7 +265,10 @@
     chatView.className = "dwc-view" + (help ? " dwc-hidden-view" : "");
     helpTab.className = "dwc-tab" + (help ? " dwc-active" : "");
     chatTab.className = "dwc-tab" + (help ? "" : " dwc-active");
-    if (help) helpSearch.focus();
+    if (help) {
+      helpSearch.focus();
+      track("help_topics_opened");
+    }
     else setTimeout(function () { input.focus(); }, 50);
   }
 
@@ -324,6 +329,7 @@
       var open = item.className.indexOf("dwc-open") === -1;
       item.className = "dwc-faq" + (open ? " dwc-open" : "");
       q.setAttribute("aria-expanded", String(open));
+      if (open) track("help_topic_viewed", { topic: faq.title });
     });
     item.appendChild(q);
     item.appendChild(a);
@@ -507,6 +513,7 @@
       status.textContent = TEAM;
       showBanner("You're now chatting with " + state.agentName + " from the " + TEAM, true);
       addSystem(state.agentName + " has joined the chat");
+      track("chat_agent_joined");
     }
 
     var quick = (msg.content || [])
@@ -518,11 +525,19 @@
     var extras = !human && text ? cardsFor(text) : [];
     if (text || extras.length) addRow("them", text, { human: human, name: name, time: time, extras: extras });
 
-    if (!human && PATTERNS.smsSent && PATTERNS.smsSent.test(text)) addSystem(SMS_CONFIRM, true);
+    if (!human && PATTERNS.smsSent && PATTERNS.smsSent.test(text)) {
+      addSystem(SMS_CONFIRM, true);
+      track("chat_sms_sent");
+    }
+
+    (config.journey && config.journey.chatEvents || []).forEach(function (rule) {
+      if (!human && rx(rule.when, "$^").test(text)) track(rule.eventName);
+    });
 
     var handoff = !human && PATTERNS.handoff && PATTERNS.handoff.exec(text);
     if (handoff) {
       var target = (handoff[1] || "").replace(/^the /i, "").trim();
+      track("chat_handed_to_team", { team: target || TEAM });
       showBanner("Connecting you to " + (target ? "the " + target : "the " + TEAM) + "\u2026");
       status.textContent = "Connecting you to a member of the " + TEAM;
     }
@@ -576,6 +591,7 @@
   function endChat() {
     if (state.ended) return;
     state.ended = true;
+    track("chat_ended");
     hideTyping();
     setChips([]);
     composer.style.display = "none";
@@ -643,6 +659,7 @@
   }
 
   function openPanel() {
+    if (panel.className !== "") track("chat_opened");
     panel.className = "";
     launcher.className = "dwc-hidden";
     teaser.className = "dwc-hidden";
@@ -689,6 +706,7 @@
 
   if (config.transport === "messenger") transport = messengerTransport();
   else transport = guestTransport();
+  if (config.journey) setupJourney(config.journey);
 
   if (TEXT.teaser) {
     setTimeout(function () { if (panel.className !== "") teaser.className = ""; }, TEXT.teaserDelayMs);
@@ -857,6 +875,60 @@
       typing: function () { G("command", "MessagingService.sendTyping"); },
       clear: function (done) { G("command", "MessagingService.clearConversation", {}, done, done); }
     };
+  }
+
+  // Predictive Engagement website tracking through the Messenger SDK's Journey plugin. Chat stays on the
+  // transport above; page views are recorded automatically once the deployment has website tracking turned on.
+  // The Messenger configuration's UI must be off so Genesys doesn't add its own launcher.
+  function setupJourney(journey) {
+    if (!window.Genesys) loadMessenger();
+    var G = window.Genesys;
+    G("subscribe", "Journey.ready", function () {
+      var who = journeyIdentity(journey.identity);
+      if (who) {
+        G("command", "Journey.identify", {
+          externalId: who.externalId,
+          customAttributes: who.traits,
+          traitsMapper: Object.keys(who.traits).map(function (k) { return { fieldName: k }; })
+        });
+      }
+      if (journey.scrollDepth) {
+        G("command", "Journey.trackScrollDepth", {
+          scrollDepthEvents: journey.scrollDepth.map(function (p) { return { eventName: "scrolled_" + p + "_percent", percentage: p }; })
+        });
+      }
+      if (journey.clickEvents) G("command", "Journey.trackClickEvents", { clickEvents: journey.clickEvents });
+    });
+    track = function (eventName, attributes) {
+      G("subscribe", "Journey.ready", function () {
+        G("command", "Journey.record", { eventName: eventName, customAttributes: attributes || {} });
+      });
+    };
+  }
+
+  // The mobile number is never kept in the site files: opening the page once with #mobile=+44... stores it
+  // in this browser only (#mobile=clear removes it), and the link fragment is removed from the address bar.
+  function journeyIdentity(id) {
+    if (!id) return null;
+    var key = "dwc-identity-mobile";
+    var mobile = null;
+    try {
+      var link = window.location.hash.match(/(?:^#|&)mobile=([^&]+)/);
+      if (link) {
+        var value = decodeURIComponent(link[1]).replace(/[^\d+]/g, "");
+        if (value) localStorage.setItem(key, value);
+        else localStorage.removeItem(key);
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      mobile = localStorage.getItem(key);
+    } catch (err) {
+      return null;
+    }
+    if (!mobile) return null;
+    var traits = { cellPhone: mobile };
+    if (id.givenName) traits.givenName = id.givenName;
+    if (id.familyName) traits.familyName = id.familyName;
+    return { externalId: mobile, traits: traits };
   }
 
   function loadMessenger() {
