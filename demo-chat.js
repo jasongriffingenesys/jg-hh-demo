@@ -929,7 +929,8 @@
     var traits = { cellPhone: mobile };
     if (id.givenName) traits.givenName = id.givenName;
     if (id.familyName) traits.familyName = id.familyName;
-    return { externalId: mobile, traits: traits };
+    // Barry's External Contact holds his external source IDs as digits only (no leading +).
+    return { externalId: mobile.replace(/^\+/, ""), traits: traits };
   }
 
   function loadMessenger() {
