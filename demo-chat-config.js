@@ -85,7 +85,9 @@ window.DEMO_CHAT_CONFIG = {
         lines: ["Booking reference: " + ref[0]],
         steps: [
           { done: true, title: "Appointment booked", detail: ref[0] },
-          { done: false, title: type === "Video" ? "Video link emailed to you" : "Keep your phone nearby", detail: "Check your junk folder if it hasn't arrived" },
+          type === "Video"
+            ? { done: false, title: "Video link emailed to you", detail: "Check your junk folder if it hasn't arrived" }
+            : { done: false, title: "Keep your phone nearby", detail: "Your GP will call the mobile number on your account" },
           { done: false, title: "Your GP calls you", detail: "Up to 15 minutes after the appointment time" }
         ],
         note: "If your symptoms get worse or become an emergency, call 999."

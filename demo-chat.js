@@ -206,6 +206,9 @@
     hideTyping();
     log.appendChild(row);
     scrollDown();
+    // A card can be taller than the chat area, so keep the start of the message in view.
+    var overflow = row.getBoundingClientRect().top - log.getBoundingClientRect().top;
+    if (overflow < 0) log.scrollTop += overflow - 8;
     return row;
   }
 
