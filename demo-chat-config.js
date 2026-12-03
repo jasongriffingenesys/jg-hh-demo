@@ -48,7 +48,7 @@ window.DEMO_CHAT_CONFIG = {
     { when: "connect you (?:to|with) (?:a member|someone)[^?]*\\?", chips: ["Yes please, here in the chat", "No thanks"] },
     { when: "morning, afternoon|as soon as possible suits|what time suits", chips: ["As soon as possible", "Morning", "Afternoon"] },
     { when: "what(?:'s| is)? ?(?:the best |your )?(?:mobile|phone) ?number|which (?:mobile )?number|number (?:would you like|to (?:send|reach|call))", chips: [] },
-    { when: "ending in \\d{4}", chips: ["Yes please, go ahead", "Use a different number", "No thanks"] },
+    { when: "ending in \\d{4}(?![\\s\\S]*anything else)", chips: ["Yes please, go ahead", "Use a different number", "No thanks"] },
     { when: "\\btext\\b[^.]*\\?|send (?:that|it|this|you)[^.]*\\?", chips: ["Yes please, text me", "No thanks"] },
     { when: "stress, anxiety|what(?:'s| has) been going on", chips: ["Work stress", "Anxiety", "Low mood", "Something else"] },
     { when: "phone, video or face|face-to-face", chips: ["Phone sessions", "Video sessions", "Face to face"] },
